@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Réalisé par | Yasmine Ghissassi |
+| Réalisé par | Yasmine et Zahra |
 | Établissement | Université Mundiapolis, cycle génie informatique, 2ᵉ année |
 | Encadrant | Pr. CHADI |
 | Année universitaire | 2026 / 2027 |
