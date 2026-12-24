@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}{{ a.titre }}{% endblock %}
+{% block contenu %}
+<h1>{{ a.titre }}</h1>
+<p class="sous">{{ a.cree_le|date:"d/m/Y à H:i" }}</p>
+<div class="actions"><a class="btn btn-vert" href="?export=csv">Exporter en CSV</a>
+<form method="post" data-confirmer="Supprimer cette analyse ?">{% csrf_token %}<button class="btn btn-danger-doux">Supprimer</button></form></div>
+{% include "datasets/_result.html" %}
+{% endblock %}

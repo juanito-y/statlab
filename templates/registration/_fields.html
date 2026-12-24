@@ -1,0 +1,2 @@
+{% if form.non_field_errors %}<div class="alerte rouge">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+{% for f in form %}<div class="champ"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.errors %}<div class="erreur">{{ f.errors|join:" " }}</div>{% elif f.help_text %}<small>{{ f.help_text|safe }}</small>{% endif %}</div>{% endfor %}

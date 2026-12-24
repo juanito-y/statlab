@@ -1,0 +1,8 @@
+{% if erreur %}<div class="alerte rouge" role="alert">{{ erreur }}</div>
+{% elif r %}
+  {% if r.conclusion %}<div class="alerte conclusion">{{ r.conclusion }}</div>{% endif %}
+  {% if r.mesures %}<dl class="mesures">{% for m in r.mesures %}<div class="verre"><dt>{{ m.nom }}</dt><dd>{{ m.valeur }}</dd>{% if m.formule %}<small>{{ m.formule }}</small>{% endif %}</div>{% endfor %}</dl>{% endif %}
+  {% if r.graphique %}<figure class="verre bloc graphique">{{ r.graphique|safe }}</figure>{% endif %}
+  {% if r.etapes %}<section class="verre bloc"><h2>Démarche</h2><ol>{% for e in r.etapes %}<li>{{ e }}</li>{% endfor %}</ol></section>{% endif %}
+  {% for t in r.tableaux %}<section class="verre bloc"><h2>{{ t.titre }}</h2><div class="defile"><table class="table table-sm mono">{% if t.entetes %}<thead><tr>{% for e in t.entetes %}<th>{{ e }}</th>{% endfor %}</tr></thead>{% endif %}<tbody>{% for l in t.lignes %}<tr>{% for v in l %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>{% endfor %}
+{% else %}<div class="vide">Remplis le formulaire puis clique sur « Calculer ».<br>Les valeurs proposées viennent des exemples du cours quand il y en a.</div>{% endif %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block invite %}
+<h1>Connexion</h1>
+<form method="post">{% csrf_token %}{% include "registration/_fields.html" %}<button class="btn btn-vert w-100">Se connecter</button></form><p class="liens"><a href="{% url 'inscription' %}">Créer un compte</a><a href="{% url 'password_reset' %}">Mot de passe oublié ?</a></p>
+{% endblock %}

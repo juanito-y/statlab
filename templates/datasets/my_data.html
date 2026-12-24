@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Mes données{% endblock %}
+{% block contenu %}
+<h1>Mes données</h1>
+<p class="sous">Importe un fichier, ou saisis tes valeurs à la main.</p>
+<div class="deux">
+  <form class="verre bloc" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <h2>Importer un fichier</h2>
+    <div class="champ"><label for="f">CSV, TXT, TSV ou Excel (5 Mo, 5000 lignes)</label><input class="form-control" type="file" id="f" name="fichier" accept=".csv,.txt,.tsv,.xlsx,.xlsm" required></div>
+    <button class="btn btn-vert">Importer</button>
+  </form>
+  <form class="verre bloc" method="get" action="{% url 'saisie' %}">
+    <h2>Saisir à la main</h2>
+    <div class="champ"><label for="g">1. Choisis le graphique voulu</label><select class="form-select" id="g" name="graphique">{% for c, g in graphiques.items %}<option value="{{ c }}">{{ g.0 }}</option>{% endfor %}</select></div>
+    <div class="champ"><label for="n">2. Combien de valeurs ?</label><input class="form-control" type="number" id="n" name="n" min="2" max="200" value="8"></div>
+    <button class="btn btn-vert">Préparer la grille</button>
+  </form>
+</div>
+<section class="verre bloc">
+  <h2>Mes jeux de données</h2>
+  {% for j in jeux %}<a class="ligne" href="{% url 'jeu' j.pk %}"><span>{{ j.nom }}</span><time>{{ j.lignes|length }} lignes · {{ j.colonnes.all|length }} colonnes · {{ j.modifie_le|date:"d/m H:i" }}</time></a>
+  {% empty %}<p class="sous">Aucun jeu de données pour l'instant.</p>{% endfor %}
+</section>
+{% endblock %}

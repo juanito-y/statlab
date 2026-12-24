@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Accueil{% endblock %} · Statlab</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% if user.is_authenticated %}
+<div class="cockpit">
+  <nav class="verre menu" aria-label="Menu principal">
+    <a class="marque" href="{% url 'accueil' %}">stat<span>lab</span></a>
+    <a href="{% url 'accueil' %}" {% if request.path == '/' %}class="actif"{% endif %}>Accueil</a>
+    <a href="{% url 'mes_donnees' %}" {% if '/donnees/' in request.path %}class="actif"{% endif %}>Mes données</a>
+    <p>Chapitres</p>
+    {% for cle, nom in menu_modules %}<a href="{% url 'module' cle %}" {% if module == cle %}class="actif"{% endif %}>{{ nom }}</a>{% endfor %}
+    <p>Suivi</p>
+    <a href="{% url 'historique' %}" {% if '/historique/' in request.path %}class="actif"{% endif %}>Historique</a>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a><a href="{% url 'tableau_de_bord' %}">Tableau de bord</a>{% endif %}
+  </nav>
+  <div class="contenu">
+    <header class="barre">
+      <div>{% if jeu_actif %}Jeu de données actif : <a href="{% url 'jeu' jeu_actif.pk %}">{{ jeu_actif.nom }}</a>{% else %}Aucun jeu de données actif{% endif %}</div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<span>{{ user.username }}</span><button class="btn btn-sm btn-discret">Se déconnecter</button></form>
+    </header>
+    <main>
+      {% for m in messages %}<div class="alerte {% if m.tags == 'error' %}rouge{% endif %}" role="status">{{ m }}</div>{% endfor %}
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+<main class="porte"><div class="verre bloc"><span class="marque">stat<span>lab</span></span>{% block invite %}{% endblock %}</div></main>
+{% endif %}
+<script src="{% static 'vendor/htmx.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

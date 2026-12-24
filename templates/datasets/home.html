@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Bonjour {{ user.username }}</h1>
+<p class="sous">{{ nb_jeux }} jeu{{ nb_jeux|pluralize:"x" }} de données, {{ nb_analyses }} analyse{{ nb_analyses|pluralize }} enregistrée{{ nb_analyses|pluralize }}.</p>
+<div class="grille">
+  <a class="verre bloc carte vedette" href="{% url 'mes_donnees' %}"><h2>Mes données</h2><p>Importer, nettoyer, analyser, visualiser, exporter.</p></a>
+  {% for cle, nom, desc in modules %}<a class="verre bloc carte" href="{% url 'module' cle %}"><h2>{{ nom }}</h2><p>{{ desc }}</p></a>{% endfor %}
+</div>
+<section class="verre bloc">
+  <h2>Dernières analyses</h2>
+  {% for a in recentes %}<a class="ligne" href="{% url 'analyse' a.pk %}"><span>{{ a.titre }}</span><time>{{ a.cree_le|date:"d/m H:i" }}</time></a>
+  {% empty %}<p class="sous">Rien pour l'instant. Ouvre un chapitre et lance un premier calcul.</p>{% endfor %}
+</section>
+{% endblock %}

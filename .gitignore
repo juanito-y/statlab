@@ -1,0 +1,6 @@
+.venv/
+.env
+db.sqlite3
+sent_emails/
+__pycache__/
+.pytest_cache/

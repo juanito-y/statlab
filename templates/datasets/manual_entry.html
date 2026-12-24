@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Saisie{% endblock %}
+{% block contenu %}
+<h1>{{ titre }}</h1>
+<p class="sous">{{ n }} lignes à remplir. Tu peux coller une colonne copiée depuis Excel dans la première case.</p>
+{% if erreur %}<div class="alerte rouge" role="alert">{{ erreur }}</div>{% endif %}
+<form class="verre bloc" method="post">{% csrf_token %}
+  <input type="hidden" name="graphique" value="{{ genre }}"><input type="hidden" name="n" value="{{ n }}">
+  <div class="champ"><label for="nom">Nom du jeu de données</label><input class="form-control" id="nom" name="nom" maxlength="120" placeholder="Saisie : {{ titre }}"></div>
+  <table class="table table-sm grille-saisie"><thead><tr><th>#</th>{% for c in colonnes %}<th>{{ c.0 }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for l in cellules %}<tr><td>{{ forloop.counter }}</td>{% for v in l %}<td><input class="form-control form-control-sm mono" name="c{{ forloop.parentloop.counter0 }}_{{ forloop.counter0 }}" value="{{ v }}" aria-label="ligne {{ forloop.parentloop.counter }}"></td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  <button class="btn btn-vert">Enregistrer et tracer</button>
+</form>
+{% endblock %}

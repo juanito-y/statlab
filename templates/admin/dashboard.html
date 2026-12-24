@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><strong>{{ nb_analyses }}</strong> analyses et <strong>{{ nb_jeux }}</strong> jeux de données au total.</p>
+<h2>Analyses par jour (30 derniers jours)</h2>
+<table style="width:100%;max-width:700px">{% for l in par_jour %}<tr><td style="width:110px">{{ l.jour|date:"d/m/Y" }}</td><td><div style="width:{{ l.largeur }}%;background:#2f9e70;height:12px"></div></td><td style="width:50px">{{ l.total }}</td></tr>{% empty %}<tr><td>Aucune analyse.</td></tr>{% endfor %}</table>
+<h2 style="margin-top:24px">Outils les plus utilisés</h2>
+<table style="width:100%;max-width:700px">{% for l in outils %}<tr><td style="width:170px">{{ l.outil }}</td><td><div style="width:{{ l.largeur }}%;background:#2f9e70;height:12px"></div></td><td style="width:50px">{{ l.total }}</td></tr>{% empty %}<tr><td>Aucune analyse.</td></tr>{% endfor %}</table>
+{% endblock %}

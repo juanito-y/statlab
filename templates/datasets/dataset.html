@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titre %}{{ jeu.nom }}{% endblock %}
+{% block contenu %}
+<h1>{{ jeu.nom }}</h1>
+<p class="sous">{{ total }} lignes, {{ colonnes|length }} colonnes.</p>
+<div class="onglets">{% for c, nom in etapes %}<a href="?etape={{ c }}" {% if c == etape %}class="actif"{% endif %}>{{ nom }}</a>{% endfor %}</div>
+{% if erreur %}<div class="alerte rouge" role="alert">{{ erreur }}</div>{% endif %}
+
+{% if etape == "nettoyer" %}
+<div class="deux">
+  <form class="verre bloc" method="post" action="?etape=nettoyer">{% csrf_token %}
+    <h2>Agir sur une colonne</h2>
+    <div class="champ"><label for="a">Action</label><select class="form-select" id="a" name="action">
+      <option value="moyenne">Remplir les vides par la moyenne</option><option value="mediane">Remplir les vides par la médiane</option><option value="mode">Remplir les vides par le mode</option>
+      <option value="filtrer">Filtrer les lignes</option><option value="trier">Trier</option><option value="renommer">Renommer</option><option value="calculer">Nouvelle colonne calculée</option><option value="supprimer">Supprimer la colonne</option></select></div>
+    <div class="champ"><label for="c">Colonne</label><select class="form-select" id="c" name="colonne">{% for c in colonnes %}<option>{{ c.nom }}</option>{% endfor %}</select></div>
+    <div class="champ si" data-si="filtrer"><label for="o">Condition</label><select class="form-select" id="o" name="operateur"><option>=</option><option>≠</option><option>&gt;</option><option>&lt;</option><option>≥</option><option>≤</option><option>contient</option></select></div>
+    <div class="champ si" data-si="calculer"><label for="op">Opération</label><select class="form-select" id="op" name="operation"><option>+</option><option>−</option><option>×</option><option>÷</option></select><label for="c2">Seconde colonne</label><select class="form-select" id="c2" name="colonne2">{% for c in colonnes %}<option>{{ c.nom }}</option>{% endfor %}</select></div>
+    <div class="champ si" data-si="filtrer renommer calculer"><label for="v">Valeur ou nouveau nom</label><input class="form-control" id="v" name="valeur" maxlength="80"></div>
+    <button class="btn btn-vert">Appliquer</button>
+  </form>
+  <div class="verre bloc"><h2>Tout le tableau</h2>
+    <form method="post" action="?etape=nettoyer" class="pile">{% csrf_token %}
+      <button class="btn btn-discret" name="action" value="doublons">Supprimer les doublons</button>
+      <button class="btn btn-discret" name="action" value="lignes_vides">Supprimer les lignes incomplètes</button>
+      <button class="btn btn-discret" name="action" value="restaurer">Revenir aux données d'origine</button>
+    </form></div>
+</div>
+{% elif etape == "analyser" %}
+<form class="verre bloc enligne" method="post" action="?etape=analyser">{% csrf_token %}
+  <div class="champ"><label for="an">Analyse</label><select class="form-select" id="an" name="analyse"><option value="resume" {% if p.analyse == "resume" %}selected{% endif %}>Résumé statistique</option><option value="groupes" {% if p.analyse == "groupes" %}selected{% endif %}>Regroupement (groupby)</option><option value="correlation" {% if p.analyse == "correlation" %}selected{% endif %}>Corrélation</option></select></div>
+  <div class="champ si" data-si="groupes"><label for="g1">Grouper par</label><select class="form-select" id="g1" name="colonne">{% for c in colonnes %}<option {% if p.colonne == c.nom %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select></div>
+  <div class="champ si" data-si="groupes"><label for="g2">Colonne à résumer</label><select class="form-select" id="g2" name="colonne2">{% for c in colonnes %}{% if c.genre == "nombre" %}<option {% if p.colonne2 == c.nom %}selected{% endif %}>{{ c.nom }}</option>{% endif %}{% endfor %}</select></div>
+  <button class="btn btn-vert">Analyser</button>
+</form>
+{% include "datasets/_result.html" with erreur="" %}
+{% elif etape == "visualiser" %}
+<form class="verre bloc enligne" method="post" action="?etape=visualiser">{% csrf_token %}
+  <div class="champ"><label for="gr">Graphique</label><select class="form-select" id="gr" name="graphique">{% for c, g in graphiques.items %}<option value="{{ c }}" {% if p.graphique == c %}selected{% endif %}>{{ g.0 }}</option>{% endfor %}</select></div>
+  <div class="champ si" data-si="histogramme boite comptage secteurs barres nuage courbe"><label for="x">Colonne X</label><select class="form-select" id="x" name="x">{% for c in colonnes %}<option {% if p.x == c.nom %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select></div>
+  <div class="champ si" data-si="barres nuage courbe"><label for="y">Colonne Y</label><select class="form-select" id="y" name="y">{% for c in colonnes %}{% if c.genre == "nombre" %}<option {% if p.y == c.nom %}selected{% endif %}>{{ c.nom }}</option>{% endif %}{% endfor %}</select></div>
+  <button class="btn btn-vert">Tracer</button>
+</form>
+{% include "datasets/_result.html" with erreur="" %}
+{% elif etape == "exporter" %}
+<div class="verre bloc"><h2>Télécharger les données</h2>
+  <p><a class="btn btn-vert" href="{% url 'exporter' jeu.pk 'csv' %}">CSV</a> <a class="btn btn-vert" href="{% url 'exporter' jeu.pk 'xlsx' %}">Excel</a></p>
+  <form method="post" action="{% url 'supprimer_jeu' jeu.pk %}" data-confirmer="Supprimer définitivement ce jeu de données ?">{% csrf_token %}<button class="btn btn-danger-doux">Supprimer ce jeu de données</button></form>
+</div>
+{% endif %}
+
+{% if etape == "apercu" or etape == "nettoyer" %}
+<section class="verre bloc"><div class="defile"><table class="table table-sm mono">
+  <thead><tr>{% for c in colonnes %}<th>{{ c.nom }}<small>{{ c.get_genre_display }}</small></th>{% endfor %}</tr></thead>
+  <tbody>{% for l in lignes %}<tr>{% for v in l %}<td>{% if v == "" %}<span class="manque">vide</span>{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% if page.paginator.num_pages > 1 %}<p class="pages">{% if page.has_previous %}<a href="?etape={{ etape }}&page={{ page.previous_page_number }}">Précédent</a>{% endif %} <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span> {% if page.has_next %}<a href="?etape={{ etape }}&page={{ page.next_page_number }}">Suivant</a>{% endif %}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
